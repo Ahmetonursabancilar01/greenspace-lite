@@ -1,6 +1,6 @@
 import os
 
-from flask import Flask
+from flask import Flask, render_template
 
 import auth
 from db import init_db
@@ -9,6 +9,8 @@ from db import init_db
 def create_app(test_config=None):
     app = Flask(__name__)
     app.config["DATABASE"] = os.path.join(os.path.dirname(__file__), "database.db")
+    app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY") or os.urandom(24).hex()
+    app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 
     if test_config is not None:
         app.config.update(test_config)
@@ -19,5 +21,10 @@ def create_app(test_config=None):
     @app.route("/")
     def home():
         return "GreenSpace Lite"
+
+    @app.route("/dashboard")
+    @auth.login_required
+    def dashboard():
+        return render_template("dashboard.html")
 
     return app
