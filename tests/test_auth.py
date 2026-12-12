@@ -1,0 +1,79 @@
+import pytest
+from werkzeug.security import check_password_hash
+
+from app import create_app
+from db import get_connection
+
+
+@pytest.fixture
+def app(tmp_path):
+    return create_app({"DATABASE": str(tmp_path / "test.db")})
+
+
+@pytest.fixture
+def client(app):
+    return app.test_client()
+
+
+def get_user(app, email):
+    connection = get_connection(app.config["DATABASE"])
+    user = connection.execute(
+        "SELECT * FROM users WHERE email = ?", (email,)
+    ).fetchone()
+    connection.close()
+    return user
+
+
+def test_register_page_loads(client):
+    response = client.get("/register")
+
+    assert response.status_code == 200
+    assert b"Create an account" in response.data
+
+
+def test_register_with_valid_data_creates_user(client, app):
+    response = client.post(
+        "/register", data={"email": "user@example.com", "password": "secret1"}
+    )
+
+    assert response.status_code == 302
+    assert get_user(app, "user@example.com") is not None
+
+
+def test_password_is_stored_hashed(client, app):
+    client.post("/register", data={"email": "user@example.com", "password": "secret1"})
+
+    user = get_user(app, "user@example.com")
+
+    assert user["password_hash"] != "secret1"
+    assert check_password_hash(user["password_hash"], "secret1")
+
+
+@pytest.mark.parametrize(
+    "email", ["", "not-an-email", "missing@domain", "two words@example.com"]
+)
+def test_register_rejects_invalid_email(client, email):
+    response = client.post("/register", data={"email": email, "password": "secret1"})
+
+    assert response.status_code == 200
+    assert b"valid email" in response.data
+
+
+def test_register_rejects_short_password(client, app):
+    response = client.post(
+        "/register", data={"email": "user@example.com", "password": "12345"}
+    )
+
+    assert response.status_code == 200
+    assert b"at least 6 characters" in response.data
+    assert get_user(app, "user@example.com") is None
+
+
+def test_register_rejects_duplicate_email(client):
+    data = {"email": "user@example.com", "password": "secret1"}
+    client.post("/register", data=data)
+
+    response = client.post("/register", data=data)
+
+    assert response.status_code == 200
+    assert b"already registered" in response.data
