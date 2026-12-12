@@ -2,6 +2,7 @@ import os
 
 from flask import Flask
 
+import auth
 from db import init_db
 
 
@@ -13,6 +14,7 @@ def create_app(test_config=None):
         app.config.update(test_config)
 
     init_db(app.config["DATABASE"])
+    app.register_blueprint(auth.bp)
 
     @app.route("/")
     def home():
