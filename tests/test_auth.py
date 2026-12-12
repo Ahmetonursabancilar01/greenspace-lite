@@ -77,3 +77,67 @@ def test_register_rejects_duplicate_email(client):
 
     assert response.status_code == 200
     assert b"already registered" in response.data
+
+
+def register(client, email="user@example.com", password="secret1"):
+    return client.post("/register", data={"email": email, "password": password})
+
+
+def login(client, email="user@example.com", password="secret1"):
+    return client.post("/login", data={"email": email, "password": password})
+
+
+def test_registration_redirects_to_login(client):
+    response = register(client)
+
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith("/login")
+
+
+def test_login_page_loads(client):
+    response = client.get("/login")
+
+    assert response.status_code == 200
+    assert b"Log in" in response.data
+
+
+def test_successful_login_redirects_to_dashboard(client):
+    register(client)
+
+    response = login(client)
+
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith("/dashboard")
+
+
+def test_dashboard_shows_logged_in_user(client):
+    register(client)
+    login(client)
+
+    response = client.get("/dashboard")
+
+    assert response.status_code == 200
+    assert b"user@example.com" in response.data
+
+
+def test_login_rejects_wrong_password(client):
+    register(client)
+
+    response = login(client, password="wrong-password")
+
+    assert response.status_code == 200
+    assert b"Invalid email or password" in response.data
+
+
+def test_login_rejects_unknown_email(client):
+    response = login(client, email="nobody@example.com")
+
+    assert response.status_code == 200
+    assert b"Invalid email or password" in response.data
+
+
+def test_dashboard_requires_login(client):
+    response = client.get("/dashboard")
+
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith("/login")
