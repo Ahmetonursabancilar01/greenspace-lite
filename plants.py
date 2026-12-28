@@ -1,6 +1,6 @@
 from datetime import date, timedelta
 
-from flask import Blueprint, current_app, g, redirect, render_template, request, url_for
+from flask import Blueprint, abort, current_app, g, redirect, render_template, request, url_for
 
 from auth import login_required
 from db import get_connection
@@ -75,3 +75,21 @@ def add_plant():
             return redirect(url_for("dashboard"))
 
     return render_template("add_plant.html", error=error)
+
+
+@bp.route("/plants/<int:plant_id>/water", methods=["POST"])
+@login_required
+def water_plant(plant_id):
+    connection = get_connection(current_app.config["DATABASE"])
+    cursor = connection.execute(
+        "UPDATE plants SET last_watered = ? WHERE id = ? AND user_id = ?",
+        (date.today().isoformat(), plant_id, g.user["id"]),
+    )
+    connection.commit()
+    updated = cursor.rowcount
+    connection.close()
+
+    if updated == 0:
+        abort(404)
+
+    return redirect(url_for("dashboard"))
