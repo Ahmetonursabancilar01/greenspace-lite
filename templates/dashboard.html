@@ -8,6 +8,35 @@
   <h1>Dashboard</h1>
   <p>Welcome, {{ g.user["email"] }}</p>
   <p><a href="{{ url_for('plants.add_plant') }}">Add a plant</a></p>
-  <p>Your plants will appear here.</p>
+
+  {% if plants %}
+    <table>
+      <thead>
+        <tr>
+          <th>Plant</th>
+          <th>Water every</th>
+          <th>Last watered</th>
+          <th>Next watering</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for plant in plants %}
+          <tr>
+            <td>{{ plant.name }}</td>
+            <td>{{ plant.interval_days }} days</td>
+            <td>{{ plant.last_watered }}</td>
+            <td>{{ plant.next_watering }}</td>
+            <td>
+              {% if plant.status == "Needs Watering" %}🔴{% else %}🟢{% endif %}
+              {{ plant.status }}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>You have no plants yet. Add your first one.</p>
+  {% endif %}
 </body>
 </html>
