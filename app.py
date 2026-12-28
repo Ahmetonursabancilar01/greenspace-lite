@@ -1,6 +1,6 @@
 import os
 
-from flask import Flask, render_template
+from flask import Flask, g, render_template
 
 import auth
 import plants
@@ -27,6 +27,9 @@ def create_app(test_config=None):
     @app.route("/dashboard")
     @auth.login_required
     def dashboard():
-        return render_template("dashboard.html")
+        user_plants = plants.get_plants_with_status(
+            app.config["DATABASE"], g.user["id"]
+        )
+        return render_template("dashboard.html", plants=user_plants)
 
     return app
