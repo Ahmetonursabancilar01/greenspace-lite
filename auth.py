@@ -101,3 +101,9 @@ def login():
             return redirect(url_for("dashboard"))
 
     return render_template("login.html", error=error)
+
+
+@bp.route("/logout", methods=["POST"])
+def logout():
+    session.clear()
+    return redirect(url_for("auth.login"))

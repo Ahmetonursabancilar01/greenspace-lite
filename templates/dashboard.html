@@ -7,6 +7,9 @@
 <body>
   <h1>Dashboard</h1>
   <p>Welcome, {{ g.user["email"] }}</p>
+    <form method="post" action="{{ url_for('auth.logout') }}">
+    <button type="submit">Log out</button>
+  </form>
   <p><a href="{{ url_for('plants.add_plant') }}">Add a plant</a></p>
 
   {% if plants %}
