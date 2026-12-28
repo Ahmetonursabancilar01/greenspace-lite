@@ -24,3 +24,32 @@ This backlog contains the initial prioritized user stories for GreenSpace Lite, 
 ## 4. Measurable Quality Scenarios
 - **NFR-01 (Performance):** The plant status dashboard must load all user plant records within 500ms under standard local operating conditions.
 - **NFR-02 (Reliability/Data Integrity):** The SQLite database must retain user authentication tokens and plant status correctly across web server restarts with 0% data loss.
+
+## 5. Acceptance criteria added in Sprint 2 (2026-12-28)
+
+These stories had no acceptance criteria. They were written before work on them started, as a backlog change.
+
+### US05 - Edit / Delete Plant ([#5](https://github.com/Ahmetonursabancilar01/greenspace-lite/issues/5))
+
+- A logged-in user can open an edit page for one of their plants and change its name and watering interval.
+- The same rules as adding apply: the name cannot be empty and the interval must be a positive whole number.
+- Editing does not change the last watered date.
+- A logged-in user can delete one of their plants. Deleting is a POST request.
+- A user cannot edit or delete another user's plant, or a plant that does not exist (the response is 404).
+- Editing and deleting need a login.
+
+### US06 - Filter Plants ([#6](https://github.com/Ahmetonursabancilar01/greenspace-lite/issues/6))
+
+- The dashboard has a filter that shows only the plants whose status is Needs Watering.
+- Without the filter, all of the user's plants are shown.
+- The filter uses the same status rule as the dashboard.
+- When the filter is on and no plant needs watering, a message says so.
+- The filter only ever shows the logged-in user's own plants.
+
+### US07 - Plant Care Notes ([#7](https://github.com/Ahmetonursabancilar01/greenspace-lite/issues/7))
+
+- A user can add a short care note (at most 200 characters) to a plant, and change or remove it later.
+- A note longer than 200 characters is rejected with a message.
+- The note is shown on the dashboard, with special characters escaped.
+- Only the owner of a plant can change its note.
+- Note for the implementation: the note is stored in a new column of the `plants` table. Databases created earlier need a manual migration (`ALTER TABLE`), because `CREATE TABLE IF NOT EXISTS` does not change existing tables (see ADR-001 in `docs/DECISIONS.md`).
