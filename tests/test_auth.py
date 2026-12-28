@@ -87,11 +87,12 @@ def login(client, email="user@example.com", password="secret1"):
     return client.post("/login", data={"email": email, "password": password})
 
 
-def test_registration_redirects_to_login(client):
+def test_registration_logs_the_user_in_and_redirects_to_dashboard(client):
     response = register(client)
 
     assert response.status_code == 302
-    assert response.headers["Location"].endswith("/login")
+    assert response.headers["Location"].endswith("/dashboard")
+    assert client.get("/dashboard").status_code == 200
 
 
 def test_login_page_loads(client):
@@ -141,3 +142,23 @@ def test_dashboard_requires_login(client):
 
     assert response.status_code == 302
     assert response.headers["Location"].endswith("/login")
+
+
+def test_failed_registration_does_not_log_the_user_in(client):
+    response = client.post(
+        "/register", data={"email": "not-an-email", "password": "secret1"}
+    )
+
+    assert response.status_code == 200
+    assert client.get("/dashboard").status_code == 302
+
+
+def test_duplicate_registration_does_not_log_the_user_in(client):
+    register(client)
+    client.post("/logout")
+
+    response = register(client)
+
+    assert response.status_code == 200
+    assert b"already registered" in response.data
+    assert client.get("/dashboard").status_code == 302

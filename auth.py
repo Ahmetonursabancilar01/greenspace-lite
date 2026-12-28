@@ -64,15 +64,18 @@ def register():
         else:
             connection = get_connection(current_app.config["DATABASE"])
             try:
-                connection.execute(
+                cursor = connection.execute(
                     "INSERT INTO users (email, password_hash) VALUES (?, ?)",
                     (email, generate_password_hash(password)),
                 )
                 connection.commit()
+                user_id = cursor.lastrowid
             except sqlite3.IntegrityError:
                 error = "This email is already registered."
             else:
-                return redirect(url_for("auth.login"))
+                session.clear()
+                session["user_id"] = user_id
+                return redirect(url_for("dashboard"))
             finally:
                 connection.close()
 
