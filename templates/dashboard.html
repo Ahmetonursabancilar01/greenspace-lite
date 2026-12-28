@@ -18,6 +18,7 @@
           <th>Last watered</th>
           <th>Next watering</th>
           <th>Status</th>
+          <th>Action</th>
         </tr>
       </thead>
       <tbody>
@@ -30,6 +31,11 @@
             <td>
               {% if plant.status == "Needs Watering" %}🔴{% else %}🟢{% endif %}
               {{ plant.status }}
+            </td>
+            <td>
+              <form method="post" action="{{ url_for('plants.water_plant', plant_id=plant.id) }}">
+                <button type="submit">Water</button>
+              </form>
             </td>
           </tr>
         {% endfor %}
