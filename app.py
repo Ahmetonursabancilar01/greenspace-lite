@@ -3,6 +3,7 @@ import os
 from flask import Flask, render_template
 
 import auth
+import plants
 from db import init_db
 
 
@@ -17,6 +18,7 @@ def create_app(test_config=None):
 
     init_db(app.config["DATABASE"])
     app.register_blueprint(auth.bp)
+    app.register_blueprint(plants.bp)
 
     @app.route("/")
     def home():
