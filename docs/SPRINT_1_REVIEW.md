@@ -55,7 +55,7 @@ All criteria were also tried by hand in the browser with `python -m flask --app 
 ## Review feedback
 
 - A written review was added to every pull request (self-review, because this is an individual project).
-- Peer or stakeholder feedback: **not obtained yet** at the time of writing. I plan to ask a friend to try the registration and login pages and will add their written feedback here in a later pull request.
+- Peer feedback: not available when this review was first written (2026-12-12). It was obtained on 2026-12-28 as verbal feedback, written down by me the same day. Summary and actions: [FEEDBACK_LOG.md](FEEDBACK_LOG.md). Main result: after registration the user should go straight to the dashboard ([issue #26](https://github.com/Ahmetonursabancilar01/greenspace-lite/issues/26)); the validation messages and the generic login error were found clear.
 
 ## Backlog changes (dated)
 
@@ -91,7 +91,7 @@ Other problems from this period are recorded with dates in [PROCESS_LOG.md](PROC
 - No logout and no limit on failed login attempts.
 - Email validation uses a simple pattern.
 - The application was only run locally. Several users at the same time, other browsers and devices, and the quality scenarios NFR-01 and NFR-02 have not been tested or measured yet.
-- No outside user has tried the application yet.
+- Only one peer has tried the application so far (2026-12-28, see [FEEDBACK_LOG.md](FEEDBACK_LOG.md)).
 
 ## Retrospective
 
