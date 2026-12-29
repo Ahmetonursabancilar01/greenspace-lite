@@ -1,6 +1,15 @@
 from datetime import date, timedelta
 
-from flask import Blueprint, abort, current_app, g, redirect, render_template, request, url_for
+from flask import (
+    Blueprint,
+    abort,
+    current_app,
+    g,
+    redirect,
+    render_template,
+    request,
+    url_for,
+)
 
 from auth import login_required
 from db import get_connection
@@ -12,6 +21,17 @@ def parse_interval(text):
     if text.isdecimal() and int(text) > 0:
         return int(text)
     return None
+
+
+def read_plant_form():
+    name = request.form.get("name", "").strip()
+    interval = parse_interval(request.form.get("watering_interval_days", "").strip())
+
+    if not name:
+        return name, interval, "Plant name cannot be empty."
+    if interval is None:
+        return name, interval, "Watering interval must be a positive whole number of days."
+    return name, interval, None
 
 
 def calculate_status(last_watered, interval_days, today):
@@ -50,20 +70,29 @@ def get_plants_with_status(database_path, user_id, today=None):
     return user_plants
 
 
+def get_own_plant(plant_id):
+    connection = get_connection(current_app.config["DATABASE"])
+    plant = connection.execute(
+        "SELECT id, name, watering_interval_days FROM plants"
+        " WHERE id = ? AND user_id = ?",
+        (plant_id, g.user["id"]),
+    ).fetchone()
+    connection.close()
+
+    if plant is None:
+        abort(404)
+    return plant
+
+
 @bp.route("/plants/add", methods=["GET", "POST"])
 @login_required
 def add_plant():
     error = None
 
     if request.method == "POST":
-        name = request.form.get("name", "").strip()
-        interval = parse_interval(request.form.get("watering_interval_days", "").strip())
+        name, interval, error = read_plant_form()
 
-        if not name:
-            error = "Plant name cannot be empty."
-        elif interval is None:
-            error = "Watering interval must be a positive whole number of days."
-        else:
+        if error is None:
             connection = get_connection(current_app.config["DATABASE"])
             connection.execute(
                 "INSERT INTO plants (user_id, name, watering_interval_days, last_watered)"
@@ -90,6 +119,56 @@ def water_plant(plant_id):
     connection.close()
 
     if updated == 0:
+        abort(404)
+
+    return redirect(url_for("dashboard"))
+
+
+@bp.route("/plants/<int:plant_id>/edit", methods=["GET", "POST"])
+@login_required
+def edit_plant(plant_id):
+    plant = get_own_plant(plant_id)
+    error = None
+    name = plant["name"]
+    interval_text = str(plant["watering_interval_days"])
+
+    if request.method == "POST":
+        name, interval, error = read_plant_form()
+        interval_text = request.form.get("watering_interval_days", "")
+
+        if error is None:
+            connection = get_connection(current_app.config["DATABASE"])
+            connection.execute(
+                "UPDATE plants SET name = ?, watering_interval_days = ?"
+                " WHERE id = ? AND user_id = ?",
+                (name, interval, plant_id, g.user["id"]),
+            )
+            connection.commit()
+            connection.close()
+            return redirect(url_for("dashboard"))
+
+    return render_template(
+        "edit_plant.html",
+        plant_id=plant_id,
+        name=name,
+        interval_text=interval_text,
+        error=error,
+    )
+
+
+@bp.route("/plants/<int:plant_id>/delete", methods=["POST"])
+@login_required
+def delete_plant(plant_id):
+    connection = get_connection(current_app.config["DATABASE"])
+    cursor = connection.execute(
+        "DELETE FROM plants WHERE id = ? AND user_id = ?",
+        (plant_id, g.user["id"]),
+    )
+    connection.commit()
+    deleted = cursor.rowcount
+    connection.close()
+
+    if deleted == 0:
         abort(404)
 
     return redirect(url_for("dashboard"))
