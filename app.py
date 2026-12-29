@@ -1,6 +1,6 @@
 import os
 
-from flask import Flask, g, render_template
+from flask import Flask, g, render_template, request
 
 import auth
 import plants
@@ -30,6 +30,13 @@ def create_app(test_config=None):
         user_plants = plants.get_plants_with_status(
             app.config["DATABASE"], g.user["id"]
         )
-        return render_template("dashboard.html", plants=user_plants)
+        filter_active = request.args.get("filter") == "needs-watering"
+
+        if filter_active:
+            user_plants = plants.only_needing_water(user_plants)
+
+        return render_template(
+            "dashboard.html", plants=user_plants, filter_active=filter_active
+        )
 
     return app

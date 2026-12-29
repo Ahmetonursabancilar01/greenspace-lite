@@ -172,3 +172,7 @@ def delete_plant(plant_id):
         abort(404)
 
     return redirect(url_for("dashboard"))
+
+
+def only_needing_water(user_plants):
+    return [plant for plant in user_plants if plant["status"] == "Needs Watering"]
