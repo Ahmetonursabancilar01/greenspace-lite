@@ -12,6 +12,14 @@
   </form>
   <p><a href="{{ url_for('plants.add_plant') }}">Add a plant</a></p>
 
+  <p>
+    {% if filter_active %}
+      <a href="{{ url_for('dashboard') }}">Show all plants</a>
+    {% else %}
+      <a href="{{ url_for('dashboard', filter='needs-watering') }}">Show only plants that need watering</a>
+    {% endif %}
+  </p>
+
   {% if plants %}
     <table>
       <thead>
@@ -48,6 +56,8 @@
         {% endfor %}
       </tbody>
     </table>
+  {% elif filter_active %}
+    <p>No plant needs watering today.</p>
   {% else %}
     <p>You have no plants yet. Add your first one.</p>
   {% endif %}
