@@ -10,5 +10,6 @@ CREATE TABLE IF NOT EXISTS plants (
     user_id INTEGER NOT NULL REFERENCES users (id),
     name TEXT NOT NULL,
     watering_interval_days INTEGER NOT NULL CHECK (watering_interval_days > 0),
-    last_watered TEXT NOT NULL
+    last_watered TEXT NOT NULL,
+    note TEXT NOT NULL DEFAULT ''
 );

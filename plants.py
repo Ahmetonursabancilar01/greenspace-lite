@@ -16,6 +16,8 @@ from db import get_connection
 
 bp = Blueprint("plants", __name__)
 
+MAX_NOTE_LENGTH = 200
+
 
 def parse_interval(text):
     if text.isdecimal() and int(text) > 0:
@@ -26,12 +28,25 @@ def parse_interval(text):
 def read_plant_form():
     name = request.form.get("name", "").strip()
     interval = parse_interval(request.form.get("watering_interval_days", "").strip())
+    note = request.form.get("note", "").strip()
 
     if not name:
-        return name, interval, "Plant name cannot be empty."
+        return name, interval, note, "Plant name cannot be empty."
     if interval is None:
-        return name, interval, "Watering interval must be a positive whole number of days."
-    return name, interval, None
+        return (
+            name,
+            interval,
+            note,
+            "Watering interval must be a positive whole number of days.",
+        )
+    if len(note) > MAX_NOTE_LENGTH:
+        return (
+            name,
+            interval,
+            note,
+            f"Care note must be at most {MAX_NOTE_LENGTH} characters.",
+        )
+    return name, interval, note, None
 
 
 def calculate_status(last_watered, interval_days, today):
@@ -45,7 +60,7 @@ def get_plants_with_status(database_path, user_id, today=None):
 
     connection = get_connection(database_path)
     rows = connection.execute(
-        "SELECT id, name, watering_interval_days, last_watered"
+        "SELECT id, name, watering_interval_days, last_watered, note"
         " FROM plants WHERE user_id = ? ORDER BY name",
         (user_id,),
     ).fetchall()
@@ -65,6 +80,7 @@ def get_plants_with_status(database_path, user_id, today=None):
                 "last_watered": last_watered,
                 "next_watering": next_watering,
                 "status": status,
+                "note": row["note"],
             }
         )
     return user_plants
@@ -73,7 +89,7 @@ def get_plants_with_status(database_path, user_id, today=None):
 def get_own_plant(plant_id):
     connection = get_connection(current_app.config["DATABASE"])
     plant = connection.execute(
-        "SELECT id, name, watering_interval_days FROM plants"
+        "SELECT id, name, watering_interval_days, note FROM plants"
         " WHERE id = ? AND user_id = ?",
         (plant_id, g.user["id"]),
     ).fetchone()
@@ -90,14 +106,15 @@ def add_plant():
     error = None
 
     if request.method == "POST":
-        name, interval, error = read_plant_form()
+        name, interval, note, error = read_plant_form()
 
         if error is None:
             connection = get_connection(current_app.config["DATABASE"])
             connection.execute(
-                "INSERT INTO plants (user_id, name, watering_interval_days, last_watered)"
-                " VALUES (?, ?, ?, ?)",
-                (g.user["id"], name, interval, date.today().isoformat()),
+                "INSERT INTO plants"
+                " (user_id, name, watering_interval_days, last_watered, note)"
+                " VALUES (?, ?, ?, ?, ?)",
+                (g.user["id"], name, interval, date.today().isoformat(), note),
             )
             connection.commit()
             connection.close()
@@ -131,17 +148,18 @@ def edit_plant(plant_id):
     error = None
     name = plant["name"]
     interval_text = str(plant["watering_interval_days"])
+    note = plant["note"]
 
     if request.method == "POST":
-        name, interval, error = read_plant_form()
+        name, interval, note, error = read_plant_form()
         interval_text = request.form.get("watering_interval_days", "")
 
         if error is None:
             connection = get_connection(current_app.config["DATABASE"])
             connection.execute(
-                "UPDATE plants SET name = ?, watering_interval_days = ?"
+                "UPDATE plants SET name = ?, watering_interval_days = ?, note = ?"
                 " WHERE id = ? AND user_id = ?",
-                (name, interval, plant_id, g.user["id"]),
+                (name, interval, note, plant_id, g.user["id"]),
             )
             connection.commit()
             connection.close()
@@ -152,6 +170,7 @@ def edit_plant(plant_id):
         plant_id=plant_id,
         name=name,
         interval_text=interval_text,
+        note=note,
         error=error,
     )
 

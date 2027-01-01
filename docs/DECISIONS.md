@@ -33,3 +33,11 @@ Each record has the context, the decision, the alternatives that were considered
 - Decision: store only password hashes (Werkzeug `generate_password_hash` and `check_password_hash`). Keep the login in Flask's signed-cookie session. The signing key comes from the `SECRET_KEY` environment variable, or is generated randomly at startup.
 - Alternative considered: a login extension such as Flask-Login, or server-side sessions stored in the database.
 - Consequences: simple and no secret in the repository. Without `SECRET_KEY`, every restart ends all sessions. The session cookie is signed but not encrypted, so only the user id is stored in it. Login attempts are not limited yet.
+
+## ADR-005: Adding columns with a small migration at startup
+
+- Status: accepted. Decided on 2026-12-29 (Sprint 2, US07).
+- Context: US07 adds a `note` column to the `plants` table. Databases created earlier, including my own, already have that table, and `CREATE TABLE IF NOT EXISTS` does not change an existing table (the consequence noted in ADR-001).
+- Decision: after running `schema.sql`, `init_db` checks the columns of `plants` and adds the `note` column with `ALTER TABLE` when it is missing. A test starts from an old table and checks that the column is added and the data is kept.
+- Alternatives considered: running `ALTER TABLE` by hand on each database; a migration tool such as Alembic (it needs SQLAlchemy, see ADR-001); deleting the database (loses the data).
+- Consequences: old databases are upgraded automatically when the application starts, and the step is safe to repeat. It only covers adding columns: renaming, removing or changing a column still needs a manual step or a real migration tool, and there is no record of which migrations were run.
