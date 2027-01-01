@@ -21,12 +21,12 @@ def insert_user(app, email):
     return user_id
 
 
-def insert_plant(app, user_id, name, interval, last_watered):
+def insert_plant(app, user_id, name, interval, last_watered, note=""):
     connection = get_connection(app.config["DATABASE"])
     cursor = connection.execute(
-        "INSERT INTO plants (user_id, name, watering_interval_days, last_watered)"
-        " VALUES (?, ?, ?, ?)",
-        (user_id, name, interval, last_watered),
+        "INSERT INTO plants (user_id, name, watering_interval_days, last_watered, note)"
+        " VALUES (?, ?, ?, ?, ?)",
+        (user_id, name, interval, last_watered, note),
     )
     connection.commit()
     plant_id = cursor.lastrowid
@@ -41,3 +41,10 @@ def get_plant(app, plant_id):
     ).fetchone()
     connection.close()
     return plant
+
+
+def get_all_plants(app):
+    connection = get_connection(app.config["DATABASE"])
+    plants = connection.execute("SELECT * FROM plants").fetchall()
+    connection.close()
+    return plants

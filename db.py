@@ -11,8 +11,16 @@ def get_connection(database_path):
     return connection
 
 
+def add_missing_columns(connection):
+    columns = [row["name"] for row in connection.execute("PRAGMA table_info(plants)")]
+
+    if "note" not in columns:
+        connection.execute("ALTER TABLE plants ADD COLUMN note TEXT NOT NULL DEFAULT ''")
+
+
 def init_db(database_path):
     connection = get_connection(database_path)
     connection.executescript(SCHEMA_PATH.read_text())
+    add_missing_columns(connection)
     connection.commit()
     connection.close()

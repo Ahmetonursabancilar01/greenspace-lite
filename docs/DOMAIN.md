@@ -14,6 +14,7 @@ This document describes the problem domain of GreenSpace Lite: the terms, the en
 | Status | Healthy if the next watering date is after today; Needs Watering if it is today or earlier. |
 | Dashboard | The page where a logged-in user sees their plants and the status of each. |
 | Watering | The action of recording that a plant was watered today. |
+| Care note | A short optional text (at most 200 characters) about how to care for a plant. |
 
 ## Rules
 
@@ -23,7 +24,7 @@ This document describes the problem domain of GreenSpace Lite: the terms, the en
 - Status is calculated when the dashboard is shown; it is not stored.
 - Watering sets the last watered date to today, so the status becomes Healthy.
 - Assumption: a newly added plant starts with today as its last watered date, so it begins as Healthy.
-
+- A care note is optional and has at most 200 characters.
 ## Domain model
 
 ```mermaid
@@ -41,6 +42,7 @@ erDiagram
         string name
         int watering_interval_days
         date last_watered
+        string note
     }
 ```
 
@@ -54,13 +56,13 @@ The only actor is the user (a registered person); a visitor can register and log
 |---|---|---|
 | Register | US01 | Done (Sprint 1) |
 | Log in | US01 | Done (Sprint 1) |
-| Log out | [#23](https://github.com/Ahmetonursabancilar01/greenspace-lite/issues/23) | Planned, Sprint 2 |
-| Add a plant | US02 | Planned, Sprint 2 |
-| View plants and their status | US03 | Planned, Sprint 2 |
-| Water a plant | US04 | Planned, Sprint 2 |
-| Edit or delete a plant | US05 | If time allows |
-| Filter plants that need watering | US06 | If time allows |
-| Add a care note to a plant | US07 | If time allows |
+| Log out | [#23](https://github.com/Ahmetonursabancilar01/greenspace-lite/issues/23) | Done (Sprint 2) |
+| Add a plant | US02 | Done (Sprint 2) |
+| View plants and their status | US03 | Done (Sprint 2) |
+| Water a plant | US04 | Done (Sprint 2) |
+| Edit or delete a plant | US05 | Done (Sprint 2) |
+| Filter plants that need watering | US06 | Done (Sprint 2) |
+| Add a care note to a plant | US07 | Done (Sprint 2) |
 
 ## Context map
 
